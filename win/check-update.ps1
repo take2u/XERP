@@ -7,10 +7,17 @@ $versionFile = Join-Path $root 'version.txt'
 $localVer = '0.0.0'
 if (Test-Path $versionFile) { $localVer = ((Get-Content $versionFile -Raw).Trim()) }
 
-# 1) 读取 GitHub 最新 Release（公开仓库，无需登录）
+# 1) 读取最新 Release：优先 GitHub，失败自动回退 Gitee（公开仓库，无需登录）
+$rel = $null
 try {
   $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases/latest' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
-} catch { exit 0 }
+} catch {
+  try {
+    $rels = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' -TimeoutSec 8
+    $rel = $rels | Select-Object -First 1
+  } catch { exit 0 }
+}
+if (-not $rel) { exit 0 }
 
 $remoteVer = [string]$rel.tag_name
 if ($remoteVer -like 'v*') { $remoteVer = $remoteVer.Substring(1) }
@@ -48,7 +55,7 @@ try {
     Copy-Item (Join-Path $srcWeb '*') $dstWeb -Recurse -Force
   }
 
-  foreach ($f in @('T.ico','停止系统.bat','config.yaml')) {
+  foreach ($f in @('T.ico','Stop.bat','config.yaml')) {
     $sf = Join-Path $src $f
     if (Test-Path $sf) { Copy-Item $sf (Join-Path $root $f) -Force }
   }
