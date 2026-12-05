@@ -1,0 +1,17 @@
+# 密钥与凭据（绝不能提交）
+*.token
+github_token
+auth.md
+*.pem
+*.key
+git-credentials
+
+# 客户数据与运行产物
+data/
+logs/
+web/uploads/
+*.zip
+*.exe
+
+# 系统文件
+.DS_Store
