@@ -4,18 +4,25 @@
 
 ## 下载
 
-进入本仓库的 **Releases** 页面，按你的系统选择对应完整包：
+给客户发这两个「最新版直链」即可（始终指向最新版本，无需翻 Releases 页面）：
+
+- Windows 完整包：[winReleaseGit.zip](https://github.com/take2u/XERP/releases/latest/download/winReleaseGit.zip)
+- macOS 完整包：[macReleaseGit.zip](https://github.com/take2u/XERP/releases/latest/download/macReleaseGit.zip)
+
+> 也可以在 Releases 页面（https://github.com/take2u/XERP/releases/）点开最新版本的
+> **Assets** 下载；页面里出现的 `Source code (zip/tar.gz)` 是 GitHub 自动生成的源码压缩包，
+> 与安装程序无关，**请忽略**，不要发给客户。
 
 ### Windows
 
-下载最新版 `winReleaseGit.zip`：
+下载 `winReleaseGit.zip`：
 
 - 解压到任意目录（建议 `D:\XERP`，路径不要含中文）。
 - 双击 `T-ERP.bat` 启动，首次运行会自动初始化数据库并创建桌面快捷方式。
 
 ### macOS
 
-下载最新版 `macReleaseGit.zip`：
+下载 `macReleaseGit.zip`：
 
 - 解压到任意目录（如「应用程序」）。
 - 双击 `T-ERP.command` 启动，首次运行会自动初始化数据库。
