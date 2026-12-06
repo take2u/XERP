@@ -7,14 +7,14 @@ $versionFile = Join-Path $root 'version.txt'
 $localVer = '0.0.0'
 if (Test-Path $versionFile) { $localVer = ((Get-Content $versionFile -Raw).Trim()) }
 
-# 1) Fetch latest release: GitHub first, fallback to Gitee (public, no auth)
+# 1) Fetch latest release: Gitee first (fast in China), fallback to GitHub (public, no auth)
 $rel = $null
 try {
-  $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases/latest' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
+  $rels = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' -TimeoutSec 8
+  $rel = $rels | Select-Object -First 1
 } catch {
   try {
-    $rels = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' -TimeoutSec 8
-    $rel = $rels | Select-Object -First 1
+    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases/latest' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
   } catch { exit 0 }
 }
 if (-not $rel) { exit 0 }
