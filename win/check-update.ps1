@@ -11,11 +11,11 @@ if (Test-Path $versionFile) { $localVer = ((Get-Content $versionFile -Raw).Trim(
 $rel = $null
 try {
   $rels = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' -TimeoutSec 8
-  $rel = $rels | Select-Object -First 1
+  $rel = $rels | Sort-Object @{Expression={[version]($_.tag_name -replace '^v','')}} -Descending | Select-Object -First 1
 } catch {
   try {
     $rels2 = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases?per_page=50' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
-    $rel = $rels2 | Select-Object -First 1
+    $rel = $rels2 | Sort-Object @{Expression={[version]($_.tag_name -replace '^v','')}} -Descending | Select-Object -First 1
   } catch { exit 0 }
 }
 if (-not $rel) { exit 0 }

@@ -11,17 +11,29 @@ LOCAL_VER="0.0.0"
 REMOTE_VER=""
 ASSET_URL=""
 
-# 优先 GitHub（按创建时间倒序取最新一条），失败回退 Gitee（均无需登录）
+# 从列表中选择版本最大的 release，输出「版本」和「macUpdateGit.zip 下载地址」两行
+pick_latest() {
+  python3 -c '
+import sys,json
+d=json.load(sys.stdin)
+def vk(r):
+    try: return [int(x) for x in r.get("tag_name","").lstrip("v").split(".")]
+    except Exception: return [0,0,0,0]
+rel=max(d, key=vk) if d else {}
+print(rel.get("tag_name","").lstrip("v"))
+print(next((a["browser_download_url"] for a in rel.get("assets",[]) if a.get("name")=="macUpdateGit.zip"), ""))
+' 2>/dev/null
+}
+
+# 优先 GitHub，失败回退 Gitee（均无需登录）
 GH_JSON="$(curl -fsSL --max-time 8 'https://api.github.com/repos/take2u/XERP/releases?per_page=50' 2>/dev/null || true)"
 if [ -n "$GH_JSON" ]; then
-  REMOTE_VER="$(printf '%s' "$GH_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d[0].get("tag_name","").lstrip("v"))' 2>/dev/null || true)"
-  ASSET_URL="$(printf '%s' "$GH_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next((a["browser_download_url"] for a in d[0].get("assets",[]) if a.get("name")=="macUpdateGit.zip"), ""))' 2>/dev/null || true)"
+  read -r REMOTE_VER ASSET_URL <<< "$(printf '%s' "$GH_JSON" | pick_latest)"
 fi
 if [ -z "$REMOTE_VER" ] || [ -z "$ASSET_URL" ]; then
   GEE_JSON="$(curl -fsSL --max-time 8 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' 2>/dev/null || true)"
   if [ -n "$GEE_JSON" ]; then
-    REMOTE_VER="$(printf '%s' "$GEE_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d[0].get("tag_name","").lstrip("v"))' 2>/dev/null || true)"
-    ASSET_URL="$(printf '%s' "$GEE_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next((a["browser_download_url"] for a in d[0].get("assets",[]) if a.get("name")=="macUpdateGit.zip"), ""))' 2>/dev/null || true)"
+    read -r REMOTE_VER ASSET_URL <<< "$(printf '%s' "$GEE_JSON" | pick_latest)"
   fi
 fi
 [ -n "$REMOTE_VER" ] && [ -n "$ASSET_URL" ] || exit 0
