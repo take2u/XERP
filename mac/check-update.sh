@@ -11,11 +11,11 @@ LOCAL_VER="0.0.0"
 REMOTE_VER=""
 ASSET_URL=""
 
-# 优先 GitHub，失败回退 Gitee（均无需登录）
-GH_JSON="$(curl -fsSL --max-time 8 'https://api.github.com/repos/take2u/XERP/releases/latest' 2>/dev/null || true)"
+# 优先 GitHub（按创建时间倒序取最新一条），失败回退 Gitee（均无需登录）
+GH_JSON="$(curl -fsSL --max-time 8 'https://api.github.com/repos/take2u/XERP/releases?per_page=50' 2>/dev/null || true)"
 if [ -n "$GH_JSON" ]; then
-  REMOTE_VER="$(printf '%s' "$GH_JSON" | python3 -c 'import sys,json; print(json.load(sys.stdin).get("tag_name","").lstrip("v"))' 2>/dev/null || true)"
-  ASSET_URL="$(printf '%s' "$GH_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next((a["browser_download_url"] for a in d.get("assets",[]) if a.get("name")=="macUpdateGit.zip"), ""))' 2>/dev/null || true)"
+  REMOTE_VER="$(printf '%s' "$GH_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d[0].get("tag_name","").lstrip("v"))' 2>/dev/null || true)"
+  ASSET_URL="$(printf '%s' "$GH_JSON" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(next((a["browser_download_url"] for a in d[0].get("assets",[]) if a.get("name")=="macUpdateGit.zip"), ""))' 2>/dev/null || true)"
 fi
 if [ -z "$REMOTE_VER" ] || [ -z "$ASSET_URL" ]; then
   GEE_JSON="$(curl -fsSL --max-time 8 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' 2>/dev/null || true)"

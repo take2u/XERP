@@ -14,7 +14,8 @@ try {
   $rel = $rels | Select-Object -First 1
 } catch {
   try {
-    $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases/latest' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
+    $rels2 = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases?per_page=50' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
+    $rel = $rels2 | Select-Object -First 1
   } catch { exit 0 }
 }
 if (-not $rel) { exit 0 }
