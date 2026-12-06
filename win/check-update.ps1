@@ -1,5 +1,5 @@
-# XERP 自动更新检查（由 T-ERP.bat 在启动主程序前调用）
-# 说明：断网/超时/解析失败均静默退出，不影响系统启动。
+# XERP auto-update check (called by T-ERP.bat before backend start)
+# Exits silently on network error / timeout / parse failure.
 $ErrorActionPreference = 'SilentlyContinue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
@@ -7,7 +7,7 @@ $versionFile = Join-Path $root 'version.txt'
 $localVer = '0.0.0'
 if (Test-Path $versionFile) { $localVer = ((Get-Content $versionFile -Raw).Trim()) }
 
-# 1) 读取最新 Release：优先 GitHub，失败自动回退 Gitee（公开仓库，无需登录）
+# 1) Fetch latest release: GitHub first, fallback to Gitee (public, no auth)
 $rel = $null
 try {
   $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases/latest' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
@@ -22,25 +22,25 @@ if (-not $rel) { exit 0 }
 $remoteVer = [string]$rel.tag_name
 if ($remoteVer -like 'v*') { $remoteVer = $remoteVer.Substring(1) }
 
-# 2) 版本比较（格式：年.月.日[.序号]）
+# 2) Version compare (year.month.day[.seq])
 try {
   $lv = [version]$localVer
   $rv = [version]$remoteVer
   if ($rv -le $lv) { exit 0 }
 } catch { exit 0 }
 
-# 3) 定位更新包资产
+# 3) Locate update asset
 $asset = $rel.assets | Where-Object { $_.name -eq 'winUpdateGit.zip' } | Select-Object -First 1
 if (-not $asset) { exit 0 }
 
-# 4) 下载
+# 4) Download
 $tmpZip = Join-Path $env:TEMP ('xerp-update-' + [guid]::NewGuid().ToString('N') + '.zip')
 $tmpDir = Join-Path $env:TEMP ('xerp-update-' + [guid]::NewGuid().ToString('N'))
 try {
   Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $tmpZip -TimeoutSec 120
 } catch { exit 0 }
 
-# 5) 解压并应用（后端尚未启动，可安全覆盖；保留 web\uploads 和 data）
+# 5) Extract and apply (backend not started yet; keep web\uploads and data)
 try {
   Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
   $src = Join-Path $tmpDir 'winUpdate'
