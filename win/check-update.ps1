@@ -30,7 +30,7 @@ try {
 } catch { exit 0 }
 
 # 3) 定位更新包资产
-$asset = $rel.assets | Where-Object { $_.name -eq 'winUpdateGithub.zip' } | Select-Object -First 1
+$asset = $rel.assets | Where-Object { $_.name -eq 'winUpdateGit.zip' } | Select-Object -First 1
 if (-not $asset) { exit 0 }
 
 # 4) 下载

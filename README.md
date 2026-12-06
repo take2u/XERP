@@ -4,7 +4,7 @@
 
 ## 下载
 
-进入本仓库的 **Releases** 页面，下载最新版 `winReleaseGithub.zip`：
+进入本仓库的 **Releases** 页面，下载最新版 `winReleaseGit.zip`：
 
 - 解压到任意目录（建议 `D:\XERP`，路径不要含中文）。
 - 双击 `T-ERP.bat` 启动，首次运行会自动初始化数据库并创建桌面快捷方式。
