@@ -11,10 +11,12 @@ if (Test-Path $versionFile) { $localVer = ((Get-Content $versionFile -Raw).Trim(
 $rel = $null
 try {
   $rels = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/heartz88/XERP/releases' -TimeoutSec 8
+  $rels = @($rels) | Where-Object { $_.assets | Where-Object { $_.name -eq 'winUpdateGit.zip' } }
   $rel = $rels | Sort-Object @{Expression={[version]($_.tag_name -replace '^v','')}} -Descending | Select-Object -First 1
 } catch {
   try {
     $rels2 = Invoke-RestMethod -Uri 'https://api.github.com/repos/take2u/XERP/releases?per_page=50' -Headers @{ 'User-Agent' = 'XERP-Updater' } -TimeoutSec 8
+    $rels2 = @($rels2) | Where-Object { $_.assets | Where-Object { $_.name -eq 'winUpdateGit.zip' } }
     $rel = $rels2 | Sort-Object @{Expression={[version]($_.tag_name -replace '^v','')}} -Descending | Select-Object -First 1
   } catch { exit 0 }
 }

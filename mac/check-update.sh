@@ -19,7 +19,8 @@ d=json.load(sys.stdin)
 def vk(r):
     try: return [int(x) for x in r.get("tag_name","").lstrip("v").split(".")]
     except Exception: return [0,0,0,0]
-rel=max(d, key=vk) if d else {}
+cand=[r for r in d if any(a.get("name")=="macUpdateGit.zip" for a in r.get("assets",[]))]
+rel=max(cand, key=vk) if cand else {}
 print(rel.get("tag_name","").lstrip("v"))
 print(next((a["browser_download_url"] for a in rel.get("assets",[]) if a.get("name")=="macUpdateGit.zip"), ""))
 ' 2>/dev/null
